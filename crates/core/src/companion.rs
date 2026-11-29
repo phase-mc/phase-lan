@@ -36,6 +36,8 @@ const MAX_MANIFEST: usize = 256 * 1024;
 /// The mod is tens of kilobytes; anything larger is not it.
 const MAX_JAR: u64 = 4 * 1024 * 1024;
 const SCHEMA: u32 = 1;
+/// The only game version where NeoForge (47.1) is still Forge underneath and runs the Forge jar.
+const NEOFORGE_IS_FORGE: &str = "1.20.1";
 
 /// The host's mod loader.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -171,8 +173,17 @@ impl Manifest {
     }
 
     /// A suitable entry: own loader, game version in the list. If there are several, the
-    /// last one in the file is taken.
+    /// last one in the file is taken. NeoForge for 1.20.1 (47.1) is a fork of Forge 47 and loads
+    /// Forge mods: without its own entry such a host gets the Forge 1.20.1 build. Later NeoForge
+    /// versions are not Forge-compatible.
     pub fn pick(&self, loader: Loader, mc: &str) -> Option<&Entry> {
+        self.find(loader, mc).or_else(|| match (loader, mc) {
+            (Loader::Neoforge, NEOFORGE_IS_FORGE) => self.find(Loader::Forge, mc),
+            _ => None,
+        })
+    }
+
+    fn find(&self, loader: Loader, mc: &str) -> Option<&Entry> {
         self.mods
             .iter()
             .rev()
@@ -477,6 +488,72 @@ mod tests {
             "file": "phase-companion-fabric-26.3-0.1.0.jar", "url": url,
             "size": data.len(), "blake3": mc_mods::hash_bytes(data).blake3,
         })
+    }
+
+    #[test]
+    fn neoforge_1_20_1_gets_the_forge_1_20_1_jar() {
+        let jar = |loader: &str, file_loader: &str, mc: &[&str], line: &str| {
+            let mut e = entry(&format!("https://x/{file_loader}-{line}.jar"), b"j");
+            e["loader"] = loader.into();
+            e["mc"] = serde_json::json!(mc);
+            e["file"] = format!("phase-companion-{file_loader}-{line}-0.5.0.jar").into();
+            e
+        };
+        let parse = |mods: Vec<serde_json::Value>| {
+            Manifest::parse(
+                serde_json::json!({ "schema": 1, "mods": mods })
+                    .to_string()
+                    .as_bytes(),
+            )
+            .unwrap()
+        };
+        let forge_1201 = "phase-companion-forge-1.20.1-0.5.0.jar";
+
+        // The release manifest names the alias itself (manifest_also in forge/1.20.1).
+        let release = parse(vec![
+            jar("forge", "forge", &["1.20.1"], "1.20.1"),
+            jar("neoforge", "forge", &["1.20.1"], "1.20.1"),
+            jar("neoforge", "neoforge", &["1.21", "1.21.1"], "1.21.1"),
+            jar("forge", "forge", &["1.21.1"], "1.21.1"),
+        ]);
+        let file = |m: &Manifest, loader, mc| m.pick(loader, mc).map(|e| e.file.clone());
+        assert_eq!(
+            file(&release, Loader::Neoforge, "1.20.1").as_deref(),
+            Some(forge_1201)
+        );
+        assert_eq!(
+            file(&release, Loader::Forge, "1.20.1").as_deref(),
+            Some(forge_1201)
+        );
+
+        // NeoForge 47 still passes --fml.forgeVersion, but its libraries live under net\neoforged:
+        // the host counts as NeoForge and gets the same Forge jar.
+        let neo47 = r"javaw.exe -cp C:\g\libraries\net\neoforged\fmlloader\1.20.1-47.1.106\fmlloader-1.20.1-47.1.106.jar cpw.mods.bootstraplauncher.BootstrapLauncher --launchTarget forgeclient --fml.forgeVersion 47.1.106 --fml.mcVersion 1.20.1 --fml.forgeGroup net.neoforged --gameDir C:\g";
+        assert_eq!(loader_from_command_line(neo47), Some(Loader::Neoforge));
+
+        // A manifest without the alias: Phase maps NeoForge 1.20.1 to the Forge build by itself.
+        let plain = parse(vec![
+            jar("forge", "forge", &["1.20.1"], "1.20.1"),
+            jar("forge", "forge", &["1.21.1"], "1.21.1"),
+        ]);
+        assert_eq!(
+            file(&plain, Loader::Neoforge, "1.20.1").as_deref(),
+            Some(forge_1201)
+        );
+        // Only on 1.20.1: later NeoForge does not load Forge mods, and Fabric never gets them.
+        assert_eq!(file(&plain, Loader::Neoforge, "1.21.1"), None);
+        assert_eq!(file(&plain, Loader::Neoforge, "1.20"), None);
+        assert_eq!(file(&plain, Loader::Fabric, "1.20.1"), None);
+
+        // A NeoForge build of its own for 1.20.1 would win over the Forge one.
+        let own = parse(vec![
+            jar("forge", "forge", &["1.20.1"], "1.20.1"),
+            jar("neoforge", "neoforge", &["1.20.1"], "1.20.1"),
+        ]);
+        assert_eq!(
+            file(&own, Loader::Neoforge, "1.20.1").as_deref(),
+            Some("phase-companion-neoforge-1.20.1-0.5.0.jar")
+        );
     }
 
     #[test]

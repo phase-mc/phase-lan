@@ -34,6 +34,8 @@
   const shortCode = $derived(roomCode?.state === "ready" ? roomCode.code : null);
   /** Invite link for chats: the site page opens Phase with this code (only the code, see invite.ts). */
   const inviteLink = $derived(shortCode ? inviteUrl(shortCode) : null);
+  /** "This PC only": no code service and no link, the long local code works only on this computer. */
+  const localOnly = $derived(host?.relay.loopback_only ?? false);
   const guestList = $derived(app.guests);
   const guests = $derived(guestList.length);
   const guestBusy = $derived(app.role === "guest" || app.starting === "guest");
@@ -379,6 +381,10 @@
           {#if host.relay.needs_token}{t("host.relayPassword")}{/if}
           {#if host.relay.needs_ca}{t("host.relayCert")}{/if}
         </p>
+      {:else if localOnly}
+        <!-- The mode explains itself where the code would be: no code, no link, a local code instead. -->
+        <h1 id="hero-title" class="display">{t("host.localLine1")}<br />{t("host.localLine2")}</h1>
+        <p class="lead" data-local-only>{t("host.localLead")}</p>
       {:else}
         <h1 id="hero-title" class="display">{t("host.openLine1")}<br />{t("host.openLine2")}</h1>
         <p class="lead">
@@ -396,7 +402,7 @@
         {#if useCode}
           <CopyButton text={shortCode ?? ""} label={t("host.copyCode")} class="btn-pill" icon={17} orb disabled={!shortCode} />
         {:else}
-          <CopyButton text={host.ticket} label={t("host.copyInvite")} class="btn-pill" icon={17} orb />
+          <CopyButton text={host.ticket} label={localOnly ? t("host.copyLocalCode") : t("host.copyInvite")} class="btn-pill" icon={17} orb />
         {/if}
         <button type="button" class="btn-ghost-pill is-danger" onclick={askStop} disabled={app.stopping}>
           <Square size={13} strokeWidth={2} fill="currentColor" aria-hidden="true" />
@@ -406,6 +412,11 @@
       {#if useCode}
         <!-- Fallback if the friend's code service is unavailable: the long invitation is copied, not shown. -->
         <CopyButton text={host.ticket} label={t("host.copyLongInvite")} class="link mt-3 inline-flex items-center gap-1.5 text-[13px]" icon={13} />
+      {:else if localOnly}
+        <!-- The mode is set on the Network tab; a new one applies from the next room. -->
+        <button type="button" class="link mt-3 text-[13px]" onclick={() => nav.go("network")} data-network-link>
+          {t("host.localChange")}
+        </button>
       {/if}
     {:else}
       <h1 id="hero-title" class="display">{t("host.guestLine1")}<br />{t("host.guestLine2")}</h1>

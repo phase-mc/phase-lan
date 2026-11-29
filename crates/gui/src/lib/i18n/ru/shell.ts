@@ -24,7 +24,7 @@ export const shell = {
   "copy.label": "Скопировать",
   "copy.done": "Скопировано",
   "copy.failed": "Не удалось",
-  "client.title": "Phase Client — скоро",
+  "client.title": "Phase Core — скоро",
   "client.text": "Свой запуск игры, косметика и друзья. Phase LAN будет внутри.",
   "client.dismiss": "Скрыть анонс",
   "device.idLabel": "ID устройства: {id}",

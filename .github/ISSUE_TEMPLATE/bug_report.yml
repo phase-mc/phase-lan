@@ -39,7 +39,7 @@ body:
     attributes:
       label: Phase version
       description: Shown on the Network tab.
-      placeholder: "1.0.3"
+      placeholder: "1.0.4"
     validations:
       required: true
   - type: input

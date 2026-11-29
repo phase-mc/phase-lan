@@ -2683,10 +2683,25 @@
   }
 }
 
-/* A very narrow window: the short ID moves to the profile menu (where it can be copied). */
+/* A very narrow window, down to the 1020px minimum: the short ID moves to the profile menu (where it can be
+   copied), the tabs get tighter, the nickname button alone opens editing (the pencil does the same) and a long
+   nickname ends in an ellipsis. The Russian tabs are the widest: without this the window buttons left the window. */
 @media (max-width: 1180px) {
+  .topbar {
+    column-gap: 10px;
+  }
+
   .tab {
-    padding: 0 12px;
+    padding: 0 7px;
+    font-size: 13px;
+  }
+
+  .topbar [data-nick] {
+    max-width: 112px;
+  }
+
+  .topbar [data-nick-pencil] {
+    display: none;
   }
 
   .hide-narrow {

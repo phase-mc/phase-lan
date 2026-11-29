@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A calm Phase Client announcement on the "Mods" tab: not a modal, closed with a cross and never
+  // A calm Phase Core announcement on the "Mods" tab: not a modal, closed with a cross and never
   // comes back. The Phase LAN installer doesn't install the second product — the announcement lives here.
   import X from "@lucide/svelte/icons/x";
   import { t } from "../lib/i18n/index.svelte";
@@ -27,7 +27,7 @@
 </script>
 
 {#if !hidden}
-  <aside class="card client-banner" aria-label="Phase Client">
+  <aside class="card client-banner" aria-label="Phase Core">
     <div class="min-w-0 grow">
       <p class="text-[15px] font-semibold text-fg">{t("client.title")}</p>
       <p class="mt-1 text-[13px] text-fg-2">

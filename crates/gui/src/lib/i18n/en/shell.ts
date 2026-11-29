@@ -20,7 +20,7 @@ export const shell: Translated<typeof ruShell> = {
   "copy.label": "Copy",
   "copy.done": "Copied",
   "copy.failed": "Failed",
-  "client.title": "Phase Client — coming soon",
+  "client.title": "Phase Core — coming soon",
   "client.text": "Its own game launcher, cosmetics and friends. Phase LAN will be inside.",
   "client.dismiss": "Dismiss announcement",
   "device.idLabel": "Device ID: {id}",
