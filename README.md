@@ -123,7 +123,7 @@ If the hash does not match, do not run the file.
 
 Phase has no accounts, analytics or telemetry.
 
-- **Your PC.** `%LOCALAPPDATA%\Phase` holds your device key (encrypted with Windows DPAPI), nickname, allowed devices, a mod hash cache and session reports. Nothing from it is sent to the developer.
+- **Your PC.** `%LOCALAPPDATA%\Phase` holds your device key (encrypted with Windows DPAPI), nickname, allowed devices, a mod hash cache and session reports. While a room is open, `session.json` there tells Phase Core on the same PC the room code, the world port and the number of players; the file is removed when the room closes. Nothing from it is sent to the developer.
 - **Other players.** Room participants see your nickname and device ID. A direct connection reveals participants' IP addresses to each other. Guests receive the list of mods the host shares.
 - **Relay servers.** If a direct connection is impossible, encrypted packets go through a relay. By default these are the public servers of the iroh project (n0); you can set your own. A relay sees device IDs, IP addresses and traffic volume, not the contents.
 - **Room codes.** Without a code service of your own, the host publishes a signed record "code → room" (device ID and connection addresses) to the public pkarr network (`dns.iroh.link`) and renews it every minute. It expires about two minutes after the room closes.
@@ -135,7 +135,7 @@ Found a vulnerability? Please report it privately, see [SECURITY.md](SECURITY.md
 
 ## Code signing policy
 
-**Status.** Current releases, 1.0.4 included, are not digitally signed. Until they are, verify every download yourself: check its SHA-256 as described above, look at the VirusTotal report linked from the release page and read the public build log on GitHub Actions. We plan to add a digital signature later, once the project has enough public history and users. The rules below are the policy we have adopted; they take effect as soon as a signing certificate is obtained.
+**Status.** Current releases, 1.0.5 included, are not digitally signed. Until they are, verify every download yourself: check its SHA-256 as described above, look at the VirusTotal report linked from the release page and read the public build log on GitHub Actions. We plan to add a digital signature later, once the project has enough public history and users. The rules below are the policy we have adopted; they take effect as soon as a signing certificate is obtained.
 
 **What is signed.** Only files built from this open repository, [phase-mc/phase-lan](https://github.com/phase-mc/phase-lan): the installer `Phase-Setup-<version>.exe` and the `Phase.exe` it installs. They are built exclusively by the public [release workflow](.github/workflows/release.yml) on GitHub Actions from a version tag, and its log is open to everyone. Nothing built on a personal computer is ever submitted for signing. This describes the future process: nothing is signed today.
 

@@ -20,6 +20,7 @@ mod links;
 mod migrate;
 mod personal;
 mod quit_request;
+mod session_file;
 mod state;
 mod tray;
 
@@ -114,6 +115,8 @@ fn main() {
                 links::show_main_window(app.handle());
             }
             autoroom::spawn(app.handle().clone());
+            // The current room for Phase Core on this PC (see session_file.rs).
+            session_file::spawn(app.handle().clone());
             // The installer asks to close before an update (see quit_request.rs).
             quit_request::spawn(app.handle().clone());
             // phase:// links: scheme registration (portable build), links while running,
@@ -218,6 +221,7 @@ fn main() {
             tauri::async_runtime::block_on(async {
                 let _ = tokio::time::timeout(EXIT_STOP_TIMEOUT, state.stop()).await;
             });
+            session_file::clear();
         }
     });
 }
